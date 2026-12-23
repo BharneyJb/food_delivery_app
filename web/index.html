@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <!--
     If you are serving your web app in a path other than the root, change the
@@ -18,21 +18,39 @@
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="A new Flutter project.">
+  <meta name="description" content="Munchwell, a demo food ordering app built with Flutter. Browse the menu, place an order and watch it arrive.">
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="food_delivery_app">
+  <meta name="apple-mobile-web-app-title" content="Munchwell">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
 
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png"/>
 
-  <title>food_delivery_app</title>
+  <title>Munchwell</title>
   <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#FD8275">
+  <style>
+    /* Shown while the app downloads. */
+    body { margin: 0; background: #FD8275; }
+    #loading {
+      position: fixed; inset: 0;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 16px;
+      color: #2A0F14; font: 600 17px system-ui, sans-serif;
+    }
+  </style>
 </head>
 <body>
+  <div id="loading" role="status">
+    <img src="icons/Icon-192.png" width="112" height="112" alt="">
+    Setting the table…
+  </div>
+  <script>
+    addEventListener('flutter-first-frame', () => document.getElementById('loading').remove());
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>
