@@ -56,6 +56,10 @@ void main() {
         expect(File(photo).existsSync(), isTrue, reason: photo);
       }
     }
+    for (final banner in categoryBanners) {
+      expect(File(banner.photo).existsSync(), isTrue, reason: banner.photo);
+      expect(dishesIn(banner.category), contains(dishById(banner.dishId)));
+    }
     expect({for (final dish in menu) dish.id}, hasLength(menu.length));
   });
 
@@ -68,6 +72,24 @@ void main() {
 
     expect(visibleDishes(tester), contains('Crunch chicken'));
     expect(visibleDishes(tester), isNot(contains('Herb roast chicken')));
+  });
+
+  testWidgets('the banner follows the category, by tap and by swipe', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    expect(find.text('Classic smash \$8.99'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(Pill, 'Chicken'));
+    await tester.pumpAndSettle();
+    expect(find.text('Classic smash \$8.99'), findsNothing);
+    expect(find.text('Chicken basket \$9.99'), findsOneWidget);
+
+    await tester.fling(find.byType(TabBarView), const Offset(-300, 0), 1500);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Herb broth noodles \$10.99'));
+    await tester.pumpAndSettle();
+    expect(find.text('What’s in it'), findsOneWidget);
   });
 
   testWidgets('each category keeps its own dishes halfway through a swipe', (

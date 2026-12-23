@@ -1,15 +1,53 @@
+import 'dart:ui';
+
+import '../models/category_banner.dart';
 import '../models/dish.dart';
 
 /// Tabs on the home screen, in order. 'Popular' collects dishes from the rest.
-const menuCategories = [
-  'Popular',
-  'Burgers',
-  'Chicken',
-  'Noodles',
-  'Pasta',
-  'Pizza',
-  'Salads',
-  'Dessert',
+final menuCategories = [for (final banner in categoryBanners) banner.category];
+
+/// One for each tab. Each photo fades into its colour at the top.
+const categoryBanners = [
+  CategoryBanner(
+    category: 'Popular',
+    dishId: 'classic-smash',
+    color: Color(0xFFFD8275),
+  ),
+  CategoryBanner(
+    category: 'Burgers',
+    dishId: 'crunch-chicken',
+    color: Color(0xFFFFC94D),
+  ),
+  CategoryBanner(
+    category: 'Chicken',
+    dishId: 'chicken-basket',
+    color: Color(0xFFFBCFC6),
+  ),
+  CategoryBanner(
+    category: 'Noodles',
+    dishId: 'herb-broth',
+    color: Color(0xFFE3C39B),
+  ),
+  CategoryBanner(
+    category: 'Pasta',
+    dishId: 'basil-spaghetti',
+    color: Color(0xFFDCD3E0),
+  ),
+  CategoryBanner(
+    category: 'Pizza',
+    dishId: 'rocket-parmesan',
+    color: Color(0xFFFFB637),
+  ),
+  CategoryBanner(
+    category: 'Salads',
+    dishId: 'chilli-lime-salad',
+    color: Color(0xFFCFE0A8),
+  ),
+  CategoryBanner(
+    category: 'Dessert',
+    dishId: 'pineapple',
+    color: Color(0xFFFB8E9C),
+  ),
 ];
 
 const deliveryCents = 199;
@@ -38,7 +76,7 @@ const menu = [
     popular: true,
     optionTitle: 'Patties',
     options: [DishOption('Single'), DishOption('Double', extraCents: 250)],
-    widePhoto: 'assets/dishes/classic-smash-wide.jpg',
+    widePhoto: 'assets/banners/popular.jpg',
   ),
   Dish(
     id: 'crunch-chicken',
