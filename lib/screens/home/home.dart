@@ -19,8 +19,34 @@ class _HomeScreenState extends State<HomeScreen>
     with SingleTickerProviderStateMixin {
   late final _tabs = TabController(length: menuCategories.length, vsync: this);
 
+  var _category = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _tabs.animation!.addListener(_followTabs);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Ready before they are needed, so that a switch never flashes.
+    for (final banner in categoryBanners) {
+      precacheImage(AssetImage(banner.photo), context);
+    }
+  }
+
+  /// Picks the category that a tap leads to, or that a swipe is closest to.
+  void _followTabs() {
+    final category = _tabs.indexIsChanging
+        ? _tabs.index
+        : _tabs.animation!.value.round();
+    if (category != _category) setState(() => _category = category);
+  }
+
   @override
   void dispose() {
+    _tabs.animation?.removeListener(_followTabs);
     _tabs.dispose();
     super.dispose();
   }
@@ -38,12 +64,16 @@ class _HomeScreenState extends State<HomeScreen>
                   pinned: true,
                   delegate: HomeHeader(
                     topInset: topInset,
+                    banner: categoryBanners[_category],
                     street: StoreScope.of(context).address.street,
                   ),
                 ),
                 SliverPersistentHeader(
                   pinned: true,
-                  delegate: CategoryBar(controller: _tabs),
+                  delegate: CategoryBar(
+                    selected: _category,
+                    onSelected: _tabs.animateTo,
+                  ),
                 ),
               ],
               body: TabBarView(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../data/menu.dart';
+import '../../../models/category_banner.dart';
 import '../../../models/dish.dart';
 import '../../../theme.dart';
 import '../../../widgets/dish_photo.dart';
@@ -10,14 +11,20 @@ import '../../detail/detail.dart';
 import '../../favourites/favourites.dart';
 import '../../search/search.dart';
 
-/// The coral banner. It shrinks to a slim bar as the menu scrolls.
+/// The banner, which follows the category and shrinks to a slim bar as the menu
+/// scrolls.
 class HomeHeader extends SliverPersistentHeaderDelegate {
-  const HomeHeader({required this.topInset, required this.street});
+  const HomeHeader({
+    required this.topInset,
+    required this.banner,
+    required this.street,
+  });
 
   final double topInset;
+  final CategoryBanner banner;
   final String street;
 
-  static const _heroTag = 'banner-classic-smash';
+  static const _switchTime = Duration(milliseconds: 320);
 
   @override
   double get minExtent => topInset + 64;
@@ -27,63 +34,63 @@ class HomeHeader extends SliverPersistentHeaderDelegate {
 
   @override
   bool shouldRebuild(HomeHeader oldDelegate) =>
-      topInset != oldDelegate.topInset || street != oldDelegate.street;
+      topInset != oldDelegate.topInset ||
+      banner != oldDelegate.banner ||
+      street != oldDelegate.street;
 
   @override
   Widget build(BuildContext context, double shrinkOffset, bool overlaps) {
     final collapse = (shrinkOffset / (maxExtent - minExtent)).clamp(0.0, 1.0);
     // The banner's contents are gone before the slim bar's title appears.
-    final banner = (1 - collapse * 1.6).clamp(0.0, 1.0);
+    final opacity = (1 - collapse * 1.6).clamp(0.0, 1.0);
     final title = ((collapse - .75) * 4).clamp(0.0, 1.0);
-    final featured = dishById('classic-smash');
-    void openFeatured() =>
-        Navigator.of(context).push(detailRoute(featured, _heroTag));
 
     return ClipRRect(
       borderRadius: BorderRadius.vertical(
         bottom: Radius.circular(AppSizes.sheetRadius * (1 - collapse)),
       ),
-      child: Material(
-        color: AppColors.coral,
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child: IgnorePointer(
-                ignoring: banner < .5,
-                child: Opacity(
-                  opacity: banner,
-                  child: _banner(featured, openFeatured),
+      child: AnimatedContainer(
+        duration: _switchTime,
+        color: banner.color,
+        child: Material(
+          type: MaterialType.transparency,
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: IgnorePointer(
+                  ignoring: opacity < .5,
+                  child: Opacity(opacity: opacity, child: _contents()),
                 ),
               ),
-            ),
-            Positioned(
-              left: AppSizes.margin,
-              right: AppSizes.margin,
-              top: topInset + 10,
-              child: _toolbar(context, title),
-            ),
-          ],
+              Positioned(
+                left: AppSizes.margin,
+                right: AppSizes.margin,
+                top: topInset + 10,
+                child: _toolbar(context, title),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _banner(Dish featured, VoidCallback openFeatured) {
+  Widget _contents() {
     return Stack(
       children: [
-        Positioned(
-          left: 0,
-          right: 0,
-          bottom: 0,
-          height: 272,
-          child: GestureDetector(
-            onTap: openFeatured,
-            excludeFromSemantics: true,
-            child: DishPhoto(
-              asset: featured.widePhoto!,
-              heroTag: _heroTag,
-              radius: AppSizes.sheetRadius,
+        Positioned.fill(
+          child: AnimatedSwitcher(
+            duration: _switchTime,
+            // Only the current photo may fly to the detail screen.
+            layoutBuilder: (current, previous) => Stack(
+              fit: StackFit.expand,
+              children: [
+                for (final child in previous)
+                  HeroMode(key: child.key, enabled: false, child: child),
+                if (current != null) HeroMode(key: current.key, child: current),
+              ],
             ),
+            child: _Featured(key: ValueKey(banner.category), banner: banner),
           ),
         ),
         Positioned(
@@ -113,11 +120,6 @@ class HomeHeader extends SliverPersistentHeaderDelegate {
               ),
             ],
           ),
-        ),
-        Positioned(
-          right: AppSizes.margin,
-          bottom: AppSizes.margin,
-          child: _FeaturedButton(dish: featured, onPressed: openFeatured),
         ),
       ],
     );
@@ -177,6 +179,51 @@ class HomeHeader extends SliverPersistentHeaderDelegate {
           icon: Icons.search_rounded,
           label: 'Search the menu',
           onPressed: () => open(const SearchScreen()),
+        ),
+      ],
+    );
+  }
+}
+
+/// The category's photo and a button for the dish in it.
+class _Featured extends StatelessWidget {
+  const _Featured({super.key, required this.banner});
+
+  final CategoryBanner banner;
+
+  @override
+  Widget build(BuildContext context) {
+    final dish = dishById(banner.dishId);
+    final heroTag = 'banner-${banner.category}';
+    void open() => Navigator.of(context).push(detailRoute(dish, heroTag));
+    return Stack(
+      children: [
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          height: 272,
+          child: GestureDetector(
+            onTap: open,
+            excludeFromSemantics: true,
+            child: DishPhoto(
+              asset: banner.photo,
+              heroTag: heroTag,
+              radius: AppSizes.sheetRadius,
+            ),
+          ),
+        ),
+        Positioned(
+          left: AppSizes.margin,
+          right: AppSizes.margin,
+          bottom: AppSizes.margin,
+          child: Align(
+            alignment: Alignment.centerRight,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: _FeaturedButton(dish: dish, onPressed: open),
+            ),
+          ),
         ),
       ],
     );

@@ -12,7 +12,7 @@ A food ordering app for a fictional restaurant, built with Flutter. Browse the m
 
 ## What it does
 
-- **Menu:** 21 dishes in eight categories that you can tap or swipe between, under a banner that shrinks as you scroll.
+- **Menu:** 21 dishes in eight categories that you can tap or swipe between, under a banner that changes with the category and shrinks as you scroll.
 - **Search:** finds dishes by name or ingredient as you type.
 - **Favourites:** saved on the device, along with your address.
 - **Food detail:** portion choices and quantity update the price, and the photo grows out of the dish you tapped.

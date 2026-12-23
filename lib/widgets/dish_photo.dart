@@ -37,14 +37,19 @@ class DishPhoto extends StatelessWidget {
           builder: (_, _) => Stack(
             fit: StackFit.expand,
             children: [
-              _Photo(
-                asset: large.asset,
-                radius: Tween(
-                  begin: small.radius,
-                  end: large.radius,
-                ).transform(animation.value),
-                alignment: large.alignment,
-              ),
+              // A banner and a detail screen can show the dish differently.
+              for (final photo in {small.asset, large.asset})
+                Opacity(
+                  opacity: photo == small.asset ? 1 : animation.value,
+                  child: _Photo(
+                    asset: photo,
+                    radius: Tween(
+                      begin: small.radius,
+                      end: large.radius,
+                    ).transform(animation.value),
+                    alignment: large.alignment,
+                  ),
+                ),
               // The detail sheet's top edge, so it doesn't pop in on landing.
               Positioned(
                 left: 0,

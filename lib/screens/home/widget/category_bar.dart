@@ -6,9 +6,10 @@ import '../../../widgets/pill.dart';
 
 /// The row of menu categories, which stays in view while the list scrolls.
 class CategoryBar extends SliverPersistentHeaderDelegate {
-  const CategoryBar({required this.controller});
+  const CategoryBar({required this.selected, required this.onSelected});
 
-  final TabController controller;
+  final int selected;
+  final ValueChanged<int> onSelected;
 
   @override
   double get minExtent => 72;
@@ -18,17 +19,18 @@ class CategoryBar extends SliverPersistentHeaderDelegate {
 
   @override
   bool shouldRebuild(CategoryBar oldDelegate) =>
-      controller != oldDelegate.controller;
+      selected != oldDelegate.selected;
 
   @override
   Widget build(BuildContext context, double shrinkOffset, bool overlaps) =>
-      Material(color: Colors.white, child: _Categories(controller));
+      Material(color: Colors.white, child: _Categories(selected, onSelected));
 }
 
 class _Categories extends StatefulWidget {
-  const _Categories(this.controller);
+  const _Categories(this.selected, this.onSelected);
 
-  final TabController controller;
+  final int selected;
+  final ValueChanged<int> onSelected;
 
   @override
   State<_Categories> createState() => _CategoriesState();
@@ -36,30 +38,13 @@ class _Categories extends StatefulWidget {
 
 class _CategoriesState extends State<_Categories> {
   final _keys = [for (final _ in menuCategories) GlobalKey()];
-  late int _selected = widget.controller.index;
 
   @override
-  void initState() {
-    super.initState();
-    widget.controller.animation!.addListener(_follow);
-  }
-
-  @override
-  void dispose() {
-    widget.controller.animation?.removeListener(_follow);
-    super.dispose();
-  }
-
-  /// Selects the category that a tap leads to, or that a swipe is closest to.
-  void _follow() {
-    final controller = widget.controller;
-    final index = controller.indexIsChanging
-        ? controller.index
-        : controller.animation!.value.round();
-    if (index == _selected) return;
-    setState(() => _selected = index);
+  void didUpdateWidget(_Categories oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.selected == oldWidget.selected) return;
     Scrollable.ensureVisible(
-      _keys[index].currentContext!,
+      _keys[widget.selected].currentContext!,
       alignment: .5,
       duration: const Duration(milliseconds: 260),
       curve: Curves.easeOutCubic,
@@ -81,8 +66,8 @@ class _CategoriesState extends State<_Categories> {
             Pill(
               key: _keys[index],
               label: category,
-              selected: index == _selected,
-              onPressed: () => widget.controller.animateTo(index),
+              selected: index == widget.selected,
+              onPressed: () => widget.onSelected(index),
             ),
         ],
       ),
