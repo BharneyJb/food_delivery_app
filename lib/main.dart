@@ -1,30 +1,52 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'screens/home/home.dart';
+import 'state/app_store.dart';
+import 'theme.dart';
 
-void main() {
-  runApp(const MyApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  LicenseRegistry.addLicense(() async* {
+    for (final font in ['Gabarito', 'Figtree']) {
+      final text = await rootBundle.loadString('assets/fonts/$font-OFL.txt');
+      yield LicenseEntryWithLineBreaks([font], text);
+    }
+  });
+  runApp(MunchwellApp(store: AppStore(await SharedPreferences.getInstance())));
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class MunchwellApp extends StatelessWidget {
+  const MunchwellApp({super.key, required this.store});
 
-  // This widget is the root of your application.
+  final AppStore store;
+
   @override
   Widget build(BuildContext context) {
-    SystemChrome.setSystemUIOverlayStyle(
-      const SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
-        statusBarIconBrightness: Brightness.dark,
-        statusBarBrightness: Brightness.dark,
+    return StoreScope(
+      store: store,
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        title: 'Munchwell',
+        theme: buildTheme(),
+        builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+          value: SystemUiOverlayStyle.dark.copyWith(
+            statusBarColor: Colors.transparent,
+          ),
+          child: ColoredBox(
+            color: AppColors.blush,
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: AppSizes.maxWidth),
+                child: ClipRect(child: child),
+              ),
+            ),
+          ),
+        ),
+        home: const HomeScreen(),
       ),
-    );
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'Food Delivery App',
-      home: HomePage(),
     );
   }
 }
-
