@@ -12,9 +12,10 @@ import '../../search/search.dart';
 
 /// The coral banner. It shrinks to a slim bar as the menu scrolls.
 class HomeHeader extends SliverPersistentHeaderDelegate {
-  const HomeHeader({required this.topInset});
+  const HomeHeader({required this.topInset, required this.street});
 
   final double topInset;
+  final String street;
 
   static const _heroTag = 'banner-classic-smash';
 
@@ -26,7 +27,7 @@ class HomeHeader extends SliverPersistentHeaderDelegate {
 
   @override
   bool shouldRebuild(HomeHeader oldDelegate) =>
-      topInset != oldDelegate.topInset;
+      topInset != oldDelegate.topInset || street != oldDelegate.street;
 
   @override
   Widget build(BuildContext context, double shrinkOffset, bool overlaps) {
@@ -144,7 +145,7 @@ class HomeHeader extends SliverPersistentHeaderDelegate {
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
-                        '14 Marlow Street',
+                        street,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: AppText.body(15, weight: 600),

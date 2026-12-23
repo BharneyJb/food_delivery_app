@@ -17,6 +17,9 @@ abstract final class AppColors {
   /// Quiet controls.
   static const blush = Color(0xFFFFF0ED);
 
+  /// Outlines.
+  static const line = Color(0xFFF0E0DE);
+
   /// Secondary text.
   static const muted = Color(0xFF75595C);
 }

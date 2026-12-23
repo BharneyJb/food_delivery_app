@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:food_delivery_app/data/menu.dart';
 import 'package:food_delivery_app/main.dart';
+import 'package:food_delivery_app/models/order.dart';
 import 'package:food_delivery_app/state/app_store.dart';
 import 'package:food_delivery_app/widgets/dish_row.dart';
 import 'package:food_delivery_app/widgets/pill.dart';
@@ -29,7 +30,10 @@ void main() {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final store = AppStore(await SharedPreferences.getInstance());
+    final store = AppStore(
+      await SharedPreferences.getInstance(),
+      now: () => DateTime(2026, 12, 23, 19, 14),
+    );
     await tester.pumpWidget(MunchwellApp(store: store));
     await tester.pumpAndSettle();
     return store;
@@ -133,7 +137,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(store.cart.single.option?.label, 'Double');
-    expect(find.text('2 in your cart'), findsOneWidget);
+    expect(find.text('View cart (2)'), findsOneWidget);
     expect(find.text('\$22.98'), findsOneWidget);
   });
 
@@ -149,6 +153,124 @@ void main() {
     expect(store.cart, hasLength(2));
     expect(store.countOf(smash), 3);
     expect(store.cartCents, 899 * 3 + 250);
+  });
+
+  test('later slots leave time to cook and cross midnight', () {
+    String slots(int hour, int minute) => laterSlots(
+      DateTime(2026, 12, 23, hour, minute),
+    ).map(formatTime).join(', ');
+    expect(slots(19, 14), '8:00 pm, 8:30 pm');
+    expect(slots(19, 15), '8:30 pm, 9:00 pm');
+    expect(slots(19, 50), '9:00 pm, 9:30 pm');
+    expect(slots(23, 10), '12:00 am, 12:30 am');
+  });
+
+  testWidgets('the cart changes quantities and removes dishes', (tester) async {
+    final store = await pumpApp(tester);
+    store
+      ..add(dishById('classic-smash'))
+      ..add(dishById('chicken-basket'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('View cart (2)'));
+    await tester.pumpAndSettle();
+    expect(find.text('\$20.97'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('One more').first);
+    await tester.pumpAndSettle();
+    expect(find.text('\$29.96'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Remove'));
+    await tester.pumpAndSettle();
+    expect(find.text('Chicken basket'), findsNothing);
+    expect(find.text('\$19.97'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('One fewer'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Remove'));
+    await tester.pumpAndSettle();
+    expect(find.text('Nothing here yet'), findsOneWidget);
+    expect(find.text('Go to checkout'), findsNothing);
+  });
+
+  testWidgets('an order goes from the cart to the door', (tester) async {
+    final store = await pumpApp(tester);
+    store.add(dishById('fiery-noodles'), quantity: 2);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('View cart (2)'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Go to checkout'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cash'));
+    await tester.tap(find.text('Place order'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.text('Here by 7:42 pm'), findsOneWidget);
+    expect(find.text('Thanks! We’re cooking it now'), findsOneWidget);
+    expect(store.cart, isEmpty);
+    expect(store.tracker!.order.payment, PaymentMethod.cash);
+    expect(store.tracker!.order.totalCents, 1149 * 2 + 199);
+
+    // The order can be left and found again from the menu.
+    await tester.tap(find.byTooltip('Back to menu'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(find.text('Here by 7:42 pm'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 30));
+    expect(find.textContaining('Tobi is'), findsOneWidget);
+    expect(find.textContaining('minutes away'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 40));
+    expect(find.text('Enjoy your meal'), findsOneWidget);
+
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Order again'));
+    await tester.pumpAndSettle();
+    expect(find.text('Your cart'), findsOneWidget);
+    expect(store.cartCount, 2);
+  });
+
+  testWidgets('a later slot sets the arrival time', (tester) async {
+    final store = await pumpApp(tester);
+    store.add(menu.first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('View cart (1)'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Go to checkout'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('8:30 pm'));
+    await tester.tap(find.text('Place order'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Here by 8:30 pm'), findsOneWidget);
+    await tester.pump(const Duration(minutes: 1));
+  });
+
+  testWidgets('a new address is checked, shown and kept', (tester) async {
+    final store = await pumpApp(tester);
+    store.add(menu.first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('View cart (1)'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Go to checkout'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Edit'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextFormField).first, ' ');
+    await tester.tap(find.text('Save address'));
+    await tester.pumpAndSettle();
+    expect(find.text('Enter the street and number'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextFormField).first, '9 Dock Road');
+    await tester.tap(find.text('Save address'));
+    await tester.pumpAndSettle();
+    expect(find.text('9 Dock Road'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+    await pumpApp(tester);
+    expect(find.text('9 Dock Road'), findsOneWidget);
   });
 
   for (final (size, scale) in [
@@ -173,6 +295,17 @@ void main() {
       await tester.tap(find.byType(DishRow).hitTestable().first);
       await tester.pumpAndSettle();
       expect(find.text('What’s in it'), findsOneWidget);
+
+      await tester.tap(find.text('Add'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.textContaining('View cart'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Go to checkout'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Place order'));
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(minutes: 1));
+      expect(find.text('Enjoy your meal'), findsOneWidget);
     });
   }
 }

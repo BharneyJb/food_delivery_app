@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../../data/menu.dart';
+import '../../state/app_store.dart';
 import '../../widgets/cart_bar.dart';
 import '../../widgets/dish_row.dart';
 import 'widget/category_bar.dart';
 import 'widget/home_header.dart';
+import 'widget/order_bar.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -34,7 +36,10 @@ class _HomeScreenState extends State<HomeScreen>
               headerSliverBuilder: (_, _) => [
                 SliverPersistentHeader(
                   pinned: true,
-                  delegate: HomeHeader(topInset: topInset),
+                  delegate: HomeHeader(
+                    topInset: topInset,
+                    street: StoreScope.of(context).address.street,
+                  ),
                 ),
                 SliverPersistentHeader(
                   pinned: true,
@@ -57,6 +62,7 @@ class _HomeScreenState extends State<HomeScreen>
               ),
             ),
           ),
+          const OrderBar(),
           const CartBar(),
         ],
       ),

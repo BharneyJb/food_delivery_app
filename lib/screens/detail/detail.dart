@@ -7,7 +7,9 @@ import '../../state/app_store.dart';
 import '../../theme.dart';
 import '../../widgets/dish_photo.dart';
 import '../../widgets/fact.dart';
+import '../../widgets/main_button.dart';
 import '../../widgets/pill.dart';
+import '../../widgets/quantity_stepper.dart';
 import '../../widgets/round_button.dart';
 
 /// Fades the page in while the photo tagged [heroTag] grows into place.
@@ -211,64 +213,20 @@ class _DetailScreenState extends State<DetailScreen> {
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
         child: Row(
           children: [
-            Container(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              decoration: BoxDecoration(
-                color: AppColors.blush,
-                borderRadius: BorderRadius.circular(30),
-              ),
-              child: Row(
-                children: [
-                  RoundButton(
-                    icon: Icons.remove_rounded,
-                    label: 'One fewer',
-                    color: Colors.transparent,
-                    iconColor: _quantity > 1
-                        ? AppColors.ink
-                        : AppColors.ink.withValues(alpha: .35),
-                    onPressed: _quantity > 1
-                        ? () => setState(() => _quantity--)
-                        : null,
-                  ),
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(minWidth: 22),
-                    child: Text(
-                      '$_quantity',
-                      semanticsLabel: 'Quantity $_quantity',
-                      textAlign: TextAlign.center,
-                      style: AppText.body(16, weight: 700),
-                    ),
-                  ),
-                  RoundButton(
-                    icon: Icons.add_rounded,
-                    label: 'One more',
-                    color: Colors.transparent,
-                    onPressed: () => setState(() => _quantity++),
-                  ),
-                ],
-              ),
+            QuantityStepper(
+              quantity: _quantity,
+              verticalPadding: 8,
+              onChanged: (quantity) => setState(() => _quantity = quantity),
             ),
             const SizedBox(width: 10),
             Expanded(
-              child: FilledButton(
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.tomato,
-                  foregroundColor: Colors.white,
-                  minimumSize: const Size.fromHeight(60),
-                  padding: const EdgeInsets.symmetric(horizontal: 24),
-                  textStyle: AppText.display(18),
-                ),
+              child: MainButton(
+                label: 'Add',
+                amount: total,
                 onPressed: () {
                   store.add(_dish, option: _option, quantity: _quantity);
                   Navigator.of(context).pop();
                 },
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text('Add'),
-                    Flexible(child: Text(total)),
-                  ],
-                ),
               ),
             ),
           ],
