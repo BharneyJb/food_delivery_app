@@ -5,7 +5,7 @@ import '../../../models/food.dart';
 
 class FoodItem extends StatelessWidget {
   final Food food;
-  FoodItem(this.food);
+  const FoodItem(this.food, {super.key});
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -48,7 +48,7 @@ class FoodItem extends StatelessWidget {
                       food.description,
                       style: TextStyle(
                         fontSize: 12,
-                        color: food.highlight? kPrimary : Colors.grey.withOpacity(0.8),
+                        color: food.highlight? kPrimary : Colors.grey.withValues(alpha: 0.8),
                         height: 1.5,
                       ),
                     ),

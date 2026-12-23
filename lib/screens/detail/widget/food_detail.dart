@@ -5,7 +5,7 @@ import 'package:food_delivery_app/screens/detail/widget/food_quantity.dart';
 
 class FoodDetail extends StatelessWidget {
   final Food food;
-  FoodDetail(this.food);
+  const FoodDetail(this.food, {super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -56,7 +56,7 @@ class FoodDetail extends StatelessWidget {
           SizedBox(
             height: 10,
           ),
-          Container(
+          SizedBox(
             height: 100,
             child: ListView.separated(
                 scrollDirection: Axis.horizontal,

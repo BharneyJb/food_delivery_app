@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:food_delivery_app/constants/colors.dart';
-import 'package:food_delivery_app/models/food.dart';
 import 'package:food_delivery_app/models/restaurant.dart';
 
 class FoodList extends StatelessWidget {
 final int selected;
 final Function callback;
 final Restaurant restaurant;
-FoodList(this.selected, this.callback, this.restaurant);
+const FoodList(this.selected, this.callback, this.restaurant, {super.key});
   @override
   Widget build(BuildContext context){
     final category = restaurant.menu.keys.toList();

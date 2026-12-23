@@ -4,13 +4,13 @@ import 'package:food_delivery_app/models/food.dart';
 
 class FoodImage extends StatelessWidget {
   final Food food;
-  FoodImage(this.food);
+  const FoodImage(this.food, {super.key});
   
 
 
   @override
   Widget build(BuildContext context){
-    return Container(
+    return SizedBox(
       height: 300,
       child: Stack(
         children: [

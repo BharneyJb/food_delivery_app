@@ -9,7 +9,7 @@ final int selected;
 final Function callback;
 final PageController pageController;
 final Restaurant restaurant;
-FoodListView(this.selected, this.callback, this.pageController, this.restaurant);
+const FoodListView(this.selected, this.callback, this.pageController, this.restaurant, {super.key});
   @override
   Widget build(BuildContext context){
     final category = restaurant.menu.keys.toList();

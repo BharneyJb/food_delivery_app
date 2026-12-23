@@ -12,7 +12,7 @@ class HomePage extends StatefulWidget {
   const HomePage({super.key});
 
   @override
-  _HomePageState createState() => _HomePageState();
+  State<HomePage> createState() => _HomePageState();
 }
 
 class _HomePageState extends State<HomePage> {
@@ -58,7 +58,7 @@ class _HomePageState extends State<HomePage> {
               count: restaurant.menu.keys.toList().length,
               effect: CustomizableEffect(
                 dotDecoration: DotDecoration(
-                  color: Colors.grey.withOpacity(0.5),
+                  color: Colors.grey.withValues(alpha: 0.5),
                   width: 8,
                   height: 8,
                   borderRadius: BorderRadius.circular(8),

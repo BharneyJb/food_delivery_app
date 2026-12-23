@@ -4,10 +4,10 @@ import 'package:food_delivery_app/models/food.dart';
 
 class FoodQuantity extends StatelessWidget {
   final Food food;
-  FoodQuantity(this.food);
+  const FoodQuantity(this.food, {super.key});
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return SizedBox(
       width: double.maxFinite,
       height: 40,
       child: Stack(
@@ -18,7 +18,7 @@ class FoodQuantity extends StatelessWidget {
                 width: 120,
                 height: double.maxFinite,
                 decoration: BoxDecoration(
-                  color: Colors.grey.withOpacity(0.1),
+                  color: Colors.grey.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(30),
                 ),
                 child: Row(

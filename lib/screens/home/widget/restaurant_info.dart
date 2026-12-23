@@ -6,6 +6,8 @@ import '../../../models/restaurant.dart';
 class RestaurantInfo extends StatelessWidget {
   final restaurant = Restaurant.generateRestaurant();
 
+  RestaurantInfo({super.key});
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -31,7 +33,7 @@ class RestaurantInfo extends StatelessWidget {
                       Container(
                         padding: EdgeInsets.all(5),
                         decoration: BoxDecoration(
-                            color: Colors.grey.withOpacity(0.4),
+                            color: Colors.grey.withValues(alpha: 0.4),
                             borderRadius: BorderRadius.circular(5)),
                         child: Text(
                           restaurant.waitTime,
@@ -44,13 +46,13 @@ class RestaurantInfo extends StatelessWidget {
                       Text(
                         restaurant.distance,
                         style: TextStyle(
-                            color: Colors.grey.withOpacity(0.4),
+                            color: Colors.grey.withValues(alpha: 0.4),
                             fontSize: 16,
                             fontWeight: FontWeight.bold),
                       ),
                       Text(restaurant.label,
                           style: TextStyle(
-                              color: Colors.grey.withOpacity(0.4),
+                              color: Colors.grey.withValues(alpha: 0.4),
                               fontSize: 16,
                               fontWeight: FontWeight.bold))
                     ],

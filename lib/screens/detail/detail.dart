@@ -7,7 +7,7 @@ import 'package:food_delivery_app/widgets/custom_app_bar.dart';
 
 class DetailPage extends StatelessWidget {
   final Food food;
-  DetailPage(this.food);
+  const DetailPage(this.food, {super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +26,7 @@ class DetailPage extends StatelessWidget {
           ],
         ),
       ),
-      floatingActionButton: Container(
+      floatingActionButton: SizedBox(
         width: 100,
         height: 56,
         child: RawMaterialButton(
