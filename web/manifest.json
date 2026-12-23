@@ -1,11 +1,11 @@
 {
-    "name": "food_delivery_app",
-    "short_name": "food_delivery_app",
+    "name": "Munchwell",
+    "short_name": "Munchwell",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#FD8275",
+    "theme_color": "#FD8275",
+    "description": "A demo food ordering app for a fictional restaurant.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
